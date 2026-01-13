@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="no-js" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>Kết quả bầu cử - SEMS Blockchain Voting</title>
+    <meta name="description" content="Xem kết quả bầu cử real-time trên blockchain" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap-5.0.0-beta1.min.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/animate.css}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            color: #334155;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .nav-link:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: var(--dark-gradient);
+            padding: 140px 0 60px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                    radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(118, 75, 162, 0.2) 0%, transparent 50%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(56, 239, 125, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border: 1px solid rgba(56, 239, 125, 0.3);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #38ef7d;
+            border-radius: 50%;
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+
+        .election-title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .election-period {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Stats Overview */
+        .stats-overview {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            margin-top: -40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            background: var(--primary-gradient);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
+
+        .stat-box:nth-child(2) .stat-icon {
+            background: var(--secondary-gradient);
+        }
+
+        .stat-box:nth-child(3) .stat-icon {
+            background: var(--accent-gradient);
+        }
+
+        .stat-box:nth-child(4) .stat-icon {
+            background: var(--warning-gradient);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Results Section */
+        .results-section {
+            padding: 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .section-subtitle {
+            font-size: 18px;
+            color: #64748b;
+        }
+
+        /* Winner Card */
+        .winner-card {
+            background: white;
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .winner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--secondary-gradient);
+        }
+
+        .winner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, rgba(56, 239, 125, 0.1) 0%, rgba(17, 153, 142, 0.1) 100%);
+            color: #11998e;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .winner-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .winner-avatar {
+            width: 120px;
+            height: 120px;
+            background: var(--secondary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 15px 40px rgba(56, 239, 125, 0.3);
+            flex-shrink: 0;
+        }
+
+        .winner-info h2 {
+            font-size: 36px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .winner-info p {
+            color: #64748b;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .winner-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .winner-stat-item {
+            text-align: center;
+        }
+
+        .winner-stat-number {
+            font-size: 32px;
+            font-weight: 900;
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .winner-stat-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Candidates Results */
+        .candidates-results {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 50px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .results-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            background: #f8fafc;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .toggle-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .candidate-item {
+            display: flex;
+            align-items: center;
+            padding: 25px;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .candidate-item:hover {
+            background: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transform: translateX(5px);
+        }
+
+        .candidate-item.winner {
+            background: linear-gradient(135deg, rgba(56, 239, 125, 0.05) 0%, rgba(17, 153, 142, 0.05) 100%);
+            border: 2px solid #38ef7d;
+        }
+
+        .candidate-rank {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .candidate-item.winner .candidate-rank {
+            background: var(--secondary-gradient);
+        }
+
+        .candidate-avatar-small {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .candidate-item:nth-child(2) .candidate-avatar-small {
+            background: var(--secondary-gradient);
+        }
+
+        .candidate-item:nth-child(3) .candidate-avatar-small {
+            background: var(--accent-gradient);
+        }
+
+        .candidate-info-small {
+            flex: 1;
+        }
+
+        .candidate-name-small {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .candidate-dept-small {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .candidate-votes {
+            text-align: right;
+            margin-left: 20px;
+        }
+
+        .votes-number {
+            font-size: 28px;
+            font-weight: 900;
+            color: #1e293b;
+            display: block;
+        }
+
+        .votes-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .candidate-progress {
+            flex: 1;
+            margin-left: 30px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .progress-percentage {
+            font-size: 24px;
+            font-weight: 900;
+            color: #1e293b;
+        }
+
+        .progress-bar-wrapper {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 50px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 50px;
+            transition: width 1.5s ease;
+            position: relative;
+        }
+
+        .candidate-item:nth-child(1) .progress-bar {
+            background: var(--secondary-gradient);
+        }
+
+        .candidate-item:nth-child(2) .progress-bar {
+            background: var(--primary-gradient);
+        }
+
+        .candidate-item:nth-child(3) .progress-bar {
+            background: var(--accent-gradient);
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Charts Section */
+        .charts-section {
+            margin-bottom: 50px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 35px;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .chart-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Blockchain Info */
+        .blockchain-info-section {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 50px;
+        }
+
+        .blockchain-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .blockchain-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
+
+        .blockchain-header h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .blockchain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .blockchain-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #f1f5f9;
+        }
+
+        .blockchain-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .blockchain-value {
+            font-size: 16px;
+            color: #1e293b;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1f3a;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 60px 0 30px;
+            margin-top: 100px;
+        }
+
+        .footer-content {
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero-content h1 {
+                font-size: 36px;
+            }
+
+            .winner-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .winner-stats {
+                justify-content: center;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .candidate-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .candidate-rank,
+            .candidate-avatar-small {
+                margin: 0 auto;
+            }
+
+            .candidate-votes {
+                margin: 0;
+            }
+
+            .candidate-progress {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .blockchain-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#" th:href="@{/}">
+                <i class="fas fa-shield-alt"></i>
+                <span>SEMS Voting</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/}">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/elections}">Bầu cử</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/verify}">Xác minh</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/contact}">Liên hệ</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>KẾT QUẢ CHÍNH THỨC</span>
+            </div>
+            <h1 class="election-title">Chủ tịch Hội Sinh Viên 2025</h1>
+            <p class="election-period">
+                <i class="far fa-calendar"></i> Thời gian: 01/12/2025 - 07/12/2025
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Overview -->
+<section class="results-section">
+    <div class="container">
+        <div class="stats-overview">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number">2,450</div>
+                    <div class="stat-label">Tổng số cử tri</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-number">2,234</div>
+                    <div class="stat-label">Đã bỏ phiếu</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-number">91.2%</div>
+                    <div class="stat-label">Tỷ lệ tham gia</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Ứng viên</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Winner Card -->
+        <div class="winner-card">
+            <div class="winner-badge">
+                <i class="fas fa-trophy"></i>
+                <span>NGƯỜI CHIẾN THẮNG</span>
+            </div>
+            <div class="winner-content">
+                <div class="winner-avatar">NVA</div>
+                <div class="winner-info">
+                    <h2>Nguyễn Văn A</h2>
+                    <p><i class="fas fa-graduation-cap"></i> Sinh viên năm 3 - Công nghệ Thông tin</p>
+                    <div class="winner-stats">
+                        <div class="winner-stat-item">
+                            <span class="winner-stat-number">1,245</span>
+                            <span class="winner-stat-label">Phiếu bầu</span>
+                        </div>
+                        <div class="winner-stat-item">
+                            <span class="winner-stat-number">55.7%</span>
+                            <span class="winner-stat-label">Tỷ lệ</span>
+                        </div>
+                        <div class="winner-stat-item">
+                            <span class="winner-stat-number">+324</span>
+                            <span class="winner-stat-label">Cách biệt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Header -->
+        <div class="section-header">
+            <h2 class="section-title">Kết quả chi tiết</h2>
+            <p class="section-subtitle">Tất cả kết quả đều được xác minh trên blockchain</p>
+        </div>
+
+        <!-- Candidates Results -->
+        <div class="candidates-results">
+            <div class="results-header">
+                <h3 class="results-title">Danh sách ứng viên</h3>
+                <div class="view-toggle">
+                    <button class="toggle-btn active" onclick="switchView('list')">
+                        <i class="fas fa-list"></i> Danh sách
+                    </button>
+                    <button class="toggle-btn" onclick="switchView('chart')">
+                        <i class="fas fa-chart-bar"></i> Biểu đồ
+                    </button>
+                </div>
+            </div>
+
+            <div id="listView">
+                <!-- Candidate 1 - Winner -->
+                <div class="candidate-item winner">
+                    <div class="candidate-rank">1</div>
+                    <div class="candidate-avatar-small">NVA</div>
+                    <div class="candidate-info-small">
+                        <div class="candidate-name-small">Nguyễn Văn A</div>
+                        <div class="candidate-dept-small">Công nghệ Thông tin</div>
+                    </div>
+                    <div class="candidate-progress">
+                        <div class="progress-info">
+                            <span class="progress-percentage">55.7%</span>
+                            <span class="votes-label">1,245 phiếu</span>
+                        </div>
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-bar" style="width: 55.7%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Candidate 2 -->
+                <div class="candidate-item">
+                    <div class="candidate-rank">2</div>
+                    <div class="candidate-avatar-small">TTB</div>
+                    <div class="candidate-info-small">
+                        <div class="candidate-name-small">Trần Thị B</div>
+                        <div class="candidate-dept-small">Quản trị Kinh doanh</div>
+                    </div>
+                    <div class="candidate-progress">
+                        <div class="progress-info">
+                            <span class="progress-percentage">41.2%</span>
+                            <span class="votes-label">921 phiếu</span>
+                        </div>
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-bar" style="width: 41.2%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Candidate 3 -->
+                <div class="candidate-item">
+                    <div class="candidate-rank">3</div>
+                    <div class="candidate-avatar-small">LVC</div>
+                    <div class="candidate-info-small">
+                        <div class="candidate-name-small">Lê Văn C</div>
+                        <div class="candidate-dept-small">Kỹ thuật Điện tử</div>
+                    </div>
+                    <div class="candidate-progress">
+                        <div class="progress-info">
+                            <span class="progress-percentage">3.1%</span>
+                            <span class="votes-label">68 phiếu</span>
+                        </div>
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-bar" style="width: 3.1%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <div class="charts-grid">
+                <!-- Bar Chart -->
+                <div class="chart-card">
+                    <h4 class="chart-title"><i class="fas fa-chart-bar"></i> Biểu đồ cột</h4>
+                    <div class="chart-container">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Pie Chart -->
+                <div class="chart-card">
+                    <h4 class="chart-title"><i class="fas fa-chart-pie"></i> Biểu đồ tròn</h4>
+                    <div class="chart-container">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blockchain Info -->
+        <div class="blockchain-info-section">
+            <div class="blockchain-header">
+                <div class="blockchain-icon">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <div>
+                    <h3>Thông tin Blockchain</h3>
+                    <p style="color: #64748b; margin: 0;">Tất cả kết quả được lưu trữ vĩnh viễn trên blockchain</p>
+                </div>
+            </div>
+            <div class="blockchain-grid">
+                <div class="blockchain-item">
+                    <div class="blockchain-label">Contract Address</div>
+                    <div class="blockchain-value">0xabcd1234...5678efgh</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-label">Total Transactions</div>
+                    <div class="blockchain-value">2,234</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-label">First Block</div>
+                    <div class="blockchain-value">#12345000</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-label">Last Block</div>
+                    <div class="blockchain-value">#12347234</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-label">Network</div>
+                    <div class="blockchain-value">Ethereum Mainnet</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-label">Total Gas Used</div>
+                    <div class="blockchain-value">102,345,678 Wei</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#" th:href="@{/}">Trang chủ</a>
+                <a href="#" th:href="@{/features}">Tính năng</a>
+                <a href="#" th:href="@{/elections}">Bầu cử</a>
+                <a href="#" th:href="@{/verify}">Xác minh</a>
+                <a href="#" th:href="@{/contact}">Liên hệ</a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 SEMS Blockchain Voting. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- JS -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+
+<script>
+    // Bar Chart
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    const barChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Nguyễn Văn A', 'Trần Thị B', 'Lê Văn C'],
+            datasets: [{
+                label: 'Số phiếu bầu',
+                data: [1245, 921, 68],
+                backgroundColor: [
+                    'rgba(56, 239, 125, 0.8)',
+                    'rgba(102, 126, 234, 0.8)',
+                    'rgba(79, 172, 254, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(56, 239, 125, 1)',
+                    'rgba(102, 126, 234, 1)',
+                    'rgba(79, 172, 254, 1)'
+                ],
+                borderWidth: 2,
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        font: {
+                            size: 12,
+                            weight: '600'
+                        }
+                    }
+                },
+                x: {
+                    ticks: {
+                        font: {
+                            size: 12,
+                            weight: '600'
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Pie Chart
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    const pieChart = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Nguyễn Văn A', 'Trần Thị B', 'Lê Văn C'],
+            datasets: [{
+                data: [1245, 921, 68],
+                backgroundColor: [
+                    'rgba(56, 239, 125, 0.8)',
+                    'rgba(102, 126, 234, 0.8)',
+                    'rgba(79, 172, 254, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(56, 239, 125, 1)',
+                    'rgba(102, 126, 234, 1)',
+                    'rgba(79, 172, 254, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        font: {
+                            size: 13,
+                            weight: '600'
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    function switchView(view) {
+        // Update toggle buttons
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        if (view === 'chart') {
+            window.scrollTo({
+                top: document.querySelector('.charts-section').offsetTop - 100,
+                behavior: 'smooth'
+            });
+        }
+    }
+
+    // Animate progress bars on load
+    window.addEventListener('load', () => {
+        const progressBars = document.querySelectorAll('.progress-bar');
+        progressBars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0';
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 500);
+        });
+    });
+</script>
+</body>
+</html>
