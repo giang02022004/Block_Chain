@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký - Hệ thống bỏ phiếu Blockchain</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .register-container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 500px;
+      padding: 40px;
+    }
+
+    .register-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .register-header h1 {
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .register-header p {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    label {
+      display: block;
+      color: #333;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e1e8ed;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .password-container {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #999;
+      font-size: 18px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      margin-right: 10px;
+      margin-top: 3px;
+    }
+
+    .checkbox-group label {
+      font-weight: normal;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .checkbox-group a {
+      color: #667eea;
+      text-decoration: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-metamask {
+      background: #f6851b;
+      color: white;
+      margin-top: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-metamask:hover {
+      background: #e2761b;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(246, 133, 27, 0.4);
+    }
+
+    .divider {
+      text-align: center;
+      margin: 20px 0;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .footer-links {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .footer-links a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .back-home {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      color: #999;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .back-home:hover {
+      color: #667eea;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 10px;
+      color: #667eea;
+    }
+  </style>
+</head>
+<body>
+<div class="register-container">
+  <div class="register-header">
+    <h1>🗳️ Đăng ký tài khoản</h1>
+    <p>Tham gia hệ thống bầu cử blockchain</p>
+  </div>
+
+  <!-- THÔNG BÁO -->
+  <div th:if="${success}" class="alert alert-success">
+    <span th:text="${success}"></span>
+  </div>
+
+  <div th:if="${error}" class="alert alert-error">
+    <span th:text="${error}"></span>
+  </div>
+
+  <div id="alertMessage" class="alert" style="display: none;"></div>
+
+  <!-- FORM ĐĂNG KÝ -->
+  <form id="registerForm" method="POST" action="/register">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="firstName">Họ</label>
+        <input type="text" id="firstName" name="firstName" required>
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">Tên</label>
+        <input type="text" id="lastName" name="lastName" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="studentId">Mã sinh viên</label>
+      <input type="text" id="studentId" name="studentId" required>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+
+    <div class="form-group">
+      <label for="phone">Số điện thoại</label>
+      <input type="tel" id="phone" name="phone">
+    </div>
+
+    <div class="form-group">
+      <label for="password">Mật khẩu</label>
+      <div class="password-container">
+        <input type="password" id="password" name="password" required minlength="6">
+        <span class="toggle-password" onclick="togglePassword('password')">👁️</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="confirmPassword">Xác nhận mật khẩu</label>
+      <div class="password-container">
+        <input type="password" id="confirmPassword" required minlength="6">
+        <span class="toggle-password" onclick="togglePassword('confirmPassword')">👁️</span>
+      </div>
+    </div>
+
+    <!-- Hidden fields cho MetaMask (dùng textarea để tránh bị truncate) -->
+    <textarea id="walletAddress" name="walletAddress" style="display:none;"></textarea>
+    <textarea id="signature" name="signature" style="display:none;"></textarea>
+    <textarea id="signedMessage" name="signedMessage" style="display:none;"></textarea>
+
+    <div class="checkbox-group">
+      <input type="checkbox" id="terms" required>
+      <label for="terms">
+        Tôi đồng ý với <a href="#">Điều khoản dịch vụ</a> và <a href="#">Chính sách bảo mật</a>
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Đăng ký</button>
+
+    <div class="divider">Hoặc đăng ký với</div>
+
+    <button type="button" class="btn btn-metamask" onclick="registerWithMetaMask()">
+      🦊 Đăng ký với MetaMask
+    </button>
+
+    <button type="button" class="btn btn-metamask" onclick="testSignatureOnly()" style="background: #6366f1; margin-top: 10px;">
+      🔍 Test Signature Only (Debug)
+    </button>
+  </form>
+
+  <div class="loading" id="loading">
+    ⏳ Đang xử lý...
+  </div>
+
+  <div class="footer-links">
+    Đã có tài khoản? <a href="/login">Đăng nhập ngay</a>
+  </div>
+
+  <a href="/" class="back-home">← Về trang chủ</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/web3@1.8.0/dist/web3.min.js"></script>
+<script>
+  // ===== TOGGLE PASSWORD =====
+  function togglePassword(id) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  // ===== VALIDATE FORM =====
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (password !== confirmPassword) {
+      e.preventDefault();
+      showAlert('Mật khẩu xác nhận không khớp!', 'error');
+      return false;
+    }
+
+    // Nếu chưa có MetaMask, cần điền wallet address
+    const walletAddress = document.getElementById('walletAddress').value;
+    const signature = document.getElementById('signature').value;
+    const signedMessage = document.getElementById('signedMessage').value;
+
+    if (!walletAddress) {
+      e.preventDefault();
+      showAlert('Vui lòng kết nối MetaMask để đăng ký!', 'error');
+      return false;
+    }
+
+    // Debug: Log thông tin trước khi submit
+    console.log('========== FORM SUBMIT DEBUG ==========');
+    console.log('Wallet Address:', walletAddress);
+    console.log('Wallet Address Length:', walletAddress.length);
+    console.log('Signed Message:', signedMessage);
+    console.log('Signed Message Length:', signedMessage.length);
+    console.log('Signature:', signature);
+    console.log('Signature Length:', signature.length);
+    console.log('======================================');
+
+    // Validate signature length
+    if (signature.length !== 132) {
+      e.preventDefault();
+      showAlert('Chữ ký không hợp lệ (độ dài: ' + signature.length + ', cần: 132). Vui lòng ký lại!', 'error');
+      return false;
+    }
+  });
+
+  // ===== ĐĂNG KÝ VỚI METAMASK =====
+  async function registerWithMetaMask() {
+    try {
+      // Kiểm tra MetaMask
+      if (typeof window.ethereum === 'undefined') {
+        showAlert('Vui lòng cài đặt MetaMask để tiếp tục!', 'error');
+        window.open('https://metamask.io/download/', '_blank');
+        return;
+      }
+
+      showLoading(true);
+
+      // Kết nối MetaMask
+      const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+      const walletAddress = accounts[0];
+
+      console.log('========== METAMASK CONNECT DEBUG ==========');
+      console.log('Wallet Address:', walletAddress);
+      console.log('Wallet Address Length:', walletAddress.length);
+
+      document.getElementById('walletAddress').value = walletAddress;
+
+      // Tạo message ĐƠN GIẢN - chỉ dùng ASCII không có ký tự đặc biệt
+      const timestamp = new Date().toISOString();
+      const message = `Register account for wallet: ${walletAddress.toLowerCase()}\nTimestamp: ${timestamp}`;
+
+      console.log('Message to sign:', message);
+      console.log('Message length:', message.length);
+
+      document.getElementById('signedMessage').value = message;
+
+      // Yêu cầu ký message với personal_sign (MetaMask tự động encode UTF-8)
+      const signature = await ethereum.request({
+        method: 'personal_sign',
+        params: [message, walletAddress]
+      });
+
+      console.log('Signature:', signature);
+      console.log('Signature length:', signature.length);
+
+      // Validate signature
+      if (signature.length !== 132) {
+        throw new Error('Chữ ký không hợp lệ (độ dài: ' + signature.length + ')');
+      }
+
+      document.getElementById('signature').value = signature;
+
+      console.log('========== VALUES SET TO FORM ==========');
+      console.log('walletAddress field:', document.getElementById('walletAddress').value);
+      console.log('signedMessage field:', document.getElementById('signedMessage').value);
+      console.log('signature field:', document.getElementById('signature').value);
+      console.log('=======================================');
+
+      showLoading(false);
+      showAlert('✅ Kết nối MetaMask thành công! Vui lòng điền thông tin để hoàn tất đăng ký.', 'success');
+
+    } catch (error) {
+      showLoading(false);
+      console.error('MetaMask Error:', error);
+
+      if (error.code === 4001) {
+        showAlert('Bạn đã từ chối kết nối MetaMask!', 'error');
+      } else {
+        showAlert('Lỗi kết nối MetaMask: ' + error.message, 'error');
+      }
+    }
+  }
+
+  // ===== TEST SIGNATURE ONLY (DEBUG) =====
+  async function testSignatureOnly() {
+    try {
+      // Kiểm tra MetaMask
+      if (typeof window.ethereum === 'undefined') {
+        showAlert('Vui lòng cài đặt MetaMask để tiếp tục!', 'error');
+        return;
+      }
+
+      showLoading(true);
+
+      // Kết nối MetaMask
+      const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+      const walletAddress = accounts[0];
+
+      console.log('========== TEST SIGNATURE ONLY ==========');
+      console.log('Wallet Address:', walletAddress);
+
+      // Tạo message ĐƠN GIẢN - không có ký tự đặc biệt
+      const timestamp = Date.now();
+      const message = `Register wallet: ${walletAddress}, Timestamp: ${timestamp}`;
+
+      console.log('Message to sign:', message);
+      console.log('Message length:', message.length);
+      console.log('Message bytes:', new TextEncoder().encode(message));
+
+      // Convert message to hex để đảm bảo encoding đúng
+      const messageHex = '0x' + Array.from(new TextEncoder().encode(message))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+
+      console.log('Message hex:', messageHex);
+
+      // Yêu cầu ký message - MetaMask sẽ tự động thêm prefix
+      const signature = await ethereum.request({
+        method: 'personal_sign',
+        params: [messageHex, walletAddress]  // Dùng hex format
+      });
+
+      console.log('Signature:', signature);
+      console.log('Signature length:', signature.length);
+
+      // Gọi endpoint debug để test
+      const formData = new FormData();
+      formData.append('walletAddress', walletAddress);
+      formData.append('message', message);  // Gửi plain text
+      formData.append('signature', signature);
+
+      const response = await fetch('/debug-signature', {
+        method: 'POST',
+        body: formData
+      });
+
+      const result = await response.json();
+
+      console.log('Backend verification result:', result);
+      console.log('=======================================');
+
+      showLoading(false);
+
+      if (result.success) {
+        showAlert('✅ Signature verification SUCCESS! Backend verified correctly.', 'success');
+      } else {
+        showAlert('❌ Signature verification FAILED! Check server console for details.', 'error');
+      }
+
+    } catch (error) {
+      showLoading(false);
+      console.error('Test Error:', error);
+      showAlert('Lỗi: ' + error.message, 'error');
+    }
+  }
+
+  // ===== HIỂN THỊ THÔNG BÁO =====
+  function showAlert(message, type) {
+    const alertDiv = document.getElementById('alertMessage');
+    alertDiv.textContent = message;
+    alertDiv.className = 'alert alert-' + type;
+    alertDiv.style.display = 'block';
+
+    setTimeout(() => {
+      alertDiv.style.display = 'none';
+    }, 5000);
+  }
+
+  // ===== HIỂN THỊ LOADING =====
+  function showLoading(show) {
+    document.getElementById('loading').style.display = show ? 'block' : 'none';
+  }
+
+  // ===== TỰ ĐỘNG KẾT NỐI METAMASK KHI VÀO TRANG =====
+  window.addEventListener('load', async () => {
+    if (typeof window.ethereum !== 'undefined') {
+      // Kiểm tra xem đã kết nối chưa
+      const accounts = await ethereum.request({ method: 'eth_accounts' });
+      if (accounts.length > 0) {
+        document.getElementById('walletAddress').value = accounts[0];
+      }
+    }
+  });
+</script>
+</body>
+</html>
