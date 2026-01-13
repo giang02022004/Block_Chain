@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="no-js" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>Xác minh phiếu bầu - SEMS Blockchain Voting</title>
+    <meta name="description" content="Xác minh tính hợp lệ của phiếu bầu trên blockchain" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap-5.0.0-beta1.min.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/animate.css}" />
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            color: #334155;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: var(--dark-gradient);
+            padding: 160px 0 100px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                    radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(118, 75, 162, 0.2) 0%, transparent 50%);
+            animation: gradientShift 10s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .hero-title {
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-title .highlight {
+            background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Verification Section */
+        .verification-section {
+            padding: 100px 0;
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Search Card */
+        .search-card {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 50px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .search-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 35px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0;
+        }
+
+        .tab-button {
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            color: #64748b;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 18px 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 15px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-search {
+            padding: 18px 40px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-search:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .search-info i {
+            color: #667eea;
+            margin-right: 8px;
+        }
+
+        /* Result Card */
+        .result-card {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            max-width: 900px;
+            margin: 0 auto;
+            display: none;
+            animation: slideUp 0.6s ease;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            text-align: center;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f1f5f9;
+            margin-bottom: 35px;
+        }
+
+        .verified-badge {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, rgba(56, 239, 125, 0.1) 0%, rgba(17, 153, 142, 0.1) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #38ef7d;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .result-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .result-subtitle {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .result-body {
+            margin-bottom: 30px;
+        }
+
+        .result-section {
+            margin-bottom: 35px;
+        }
+
+        .section-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-label i {
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #f1f5f9;
+            transition: all 0.3s ease;
+        }
+
+        .info-item:hover {
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #1e293b;
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .info-value.mono {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .candidate-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .candidate-avatar {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: 900;
+            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .candidate-details h4 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .candidate-details p {
+            color: #64748b;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .blockchain-info {
+            background: #1a1f3a;
+            padding: 30px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .blockchain-info .section-label {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .blockchain-info .section-label i {
+            color: #38ef7d;
+        }
+
+        .blockchain-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .blockchain-item:last-child {
+            border-bottom: none;
+        }
+
+        .blockchain-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .blockchain-value {
+            color: white;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            padding-top: 30px;
+            border-top: 2px solid #f1f5f9;
+        }
+
+        .btn-action {
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-primary-action {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-secondary-action {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .btn-secondary-action:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        /* Loading State */
+        .loading-container {
+            display: none;
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .loading-container.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 25px;
+            border: 4px solid #f1f5f9;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: #94a3b8;
+        }
+
+        .empty-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .empty-description {
+            color: #64748b;
+            font-size: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1f3a;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 60px 0 30px;
+            margin-top: 100px;
+        }
+
+        .footer-content {
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 36px;
+            }
+
+            .search-card {
+                padding: 30px 20px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-tabs {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .tab-button {
+                width: 100%;
+                text-align: left;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .candidate-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#" th:href="@{/}">
+                <i class="fas fa-shield-alt"></i>
+                <span>SEMS Voting</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/}">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/features}">Tính năng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/vote}">Bầu cử</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" th:href="@{/verify}">Xác minh</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/contact}">Liên hệ</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-search"></i>
+                <span>Xác minh blockchain</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="highlight">Xác minh</span> phiếu bầu<br/>
+                của bạn
+            </h1>
+            <p class="hero-subtitle">
+                Kiểm tra tính hợp lệ và minh bạch của phiếu bầu trên blockchain.
+                Mọi giao dịch đều được lưu trữ vĩnh viễn và có thể xác minh.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Verification Section -->
+<section class="verification-section">
+    <div class="container">
+        <!-- Search Card -->
+        <div class="search-card">
+            <div class="search-tabs">
+                <button class="tab-button active" onclick="switchTab('txHash')">
+                    <i class="fas fa-hashtag"></i> Transaction Hash
+                </button>
+                <button class="tab-button" onclick="switchTab('wallet')">
+                    <i class="fas fa-wallet"></i> Địa chỉ ví
+                </button>
+                <button class="tab-button" onclick="switchTab('voteId')">
+                    <i class="fas fa-fingerprint"></i> Vote ID
+                </button>
+            </div>
+
+            <!-- Transaction Hash Tab -->
+            <div class="tab-content active" id="txHash-tab">
+                <form class="search-form" onsubmit="verifyByTxHash(event)">
+                    <input
+                            type="text"
+                            class="search-input"
+                            placeholder="Nhập Transaction Hash (VD: 0x1234567890abcdef...)"
+                            required
+                    >
+                    <button type="submit" class="btn-search">
+                        <i class="fas fa-search"></i>
+                        Xác minh
+                    </button>
+                </form>
+                <div class="search-info">
+                    <i class="fas fa-info-circle"></i>
+                    Transaction Hash là mã định danh duy nhất cho mỗi giao dịch trên blockchain.
+                    Bạn có thể tìm thấy nó trong email xác nhận sau khi bỏ phiếu.
+                </div>
+            </div>
+
+            <!-- Wallet Address Tab -->
+            <div class="tab-content" id="wallet-tab">
+                <form class="search-form" onsubmit="verifyByWallet(event)">
+                    <input
+                            type="text"
+                            class="search-input"
+                            placeholder="Nhập địa chỉ ví (VD: 0x742d35Cc6634C0532925a3b844Bc9e7595f0f9e6)"
+                            required
+                    >
+                    <button type="submit" class="btn-search">
+                        <i class="fas fa-search"></i>
+                        Tra cứu
+                    </button>
+                </form>
+                <div class="search-info">
+                    <i class="fas fa-info-circle"></i>
+                    Nhập địa chỉ ví của bạn để xem lịch sử bỏ phiếu và tất cả các giao dịch
+                    đã thực hiện trên hệ thống.
+                </div>
+            </div>
+
+            <!-- Vote ID Tab -->
+            <div class="tab-content" id="voteId-tab">
+                <form class="search-form" onsubmit="verifyByVoteId(event)">
+                    <input
+                            type="text"
+                            class="search-input"
+                            placeholder="Nhập Vote ID (VD: VOTE-2025-001234)"
+                            required
+                    >
+                    <button type="submit" class="btn-search">
+                        <i class="fas fa-search"></i>
+                        Tra cứu
+                    </button>
+                </form>
+                <div class="search-info">
+                    <i class="fas fa-info-circle"></i>
+                    Vote ID là mã định danh được hệ thống cấp cho mỗi phiếu bầu.
+                    Mã này có trong email xác nhận hoặc trên màn hình sau khi bỏ phiếu thành công.
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-container" id="loadingState">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Đang tìm kiếm trên blockchain...</p>
+        </div>
+
+        <!-- Result Card -->
+        <div class="result-card" id="resultCard">
+            <div class="result-header">
+                <div class="verified-badge">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2 class="result-title">Phiếu bầu hợp lệ</h2>
+                <p class="result-subtitle">Phiếu bầu của bạn đã được xác minh thành công trên blockchain</p>
+            </div>
+
+            <div class="result-body">
+                <!-- Vote Information -->
+                <div class="result-section">
+                    <div class="section-label">
+                        <i class="fas fa-vote-yea"></i>
+                        Thông tin bỏ phiếu
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Cuộc bầu cử</div>
+                            <div class="info-value">Chủ tịch Hội Sinh Viên 2025</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Thời gian bỏ phiếu</div>
+                            <div class="info-value">02/12/2025 14:30:45</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Trạng thái</div>
+                            <div class="info-value">
+                <span style="color: #38ef7d;">
+                  <i class="fas fa-check-circle"></i> Đã xác nhận
+                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Candidate Information -->
+                <div class="result-section">
+                    <div class="section-label">
+                        <i class="fas fa-user-check"></i>
+                        Ứng viên được bỏ phiếu
+                    </div>
+                    <div class="candidate-info">
+                        <div class="candidate-avatar">NVA</div>
+                        <div class="candidate-details">
+                            <h4>Nguyễn Văn A</h4>
+                            <p>Sinh viên năm 3 - Công nghệ Thông tin</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Blockchain Information -->
+                <div class="result-section">
+                    <div class="blockchain-info">
+                        <div class="section-label">
+                            <i class="fas fa-cube"></i>
+                            Chi tiết Blockchain
+                        </div>
+                        <div class="blockchain-item">
+                            <span class="blockchain-label">Transaction Hash:</span>
+                            <span class="blockchain-value">0x1a2b3c4d...ef56</span>
+                        </div>
+                        <div class="blockchain-item">
+                            <span class="blockchain-label">Block Number:</span>
+                            <span class="blockchain-value">#12345678</span>
+                        </div>
+                        <div class="blockchain-item">
+                            <span class="blockchain-label">From Address:</span>
+                            <span class="blockchain-value">0x742d35Cc...0f9e6</span>
+                        </div>
+                        <div class="blockchain-item">
+                            <span class="blockchain-label">Gas Used:</span>
+                            <span class="blockchain-value">45,678 Wei</span>
+                        </div>
+                        <div class="blockchain-item">
+                            <span class="blockchain-label">Confirmations:</span>
+                            <span class="blockchain-value">2,456 blocks</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <a href="https://etherscan.io" target="_blank" class="btn-action btn-primary-action">
+                    <i class="fas fa-external-link-alt"></i>
+                    Xem trên Etherscan
+                </a>
+                <button class="btn-action btn-secondary-action" onclick="resetSearch()">
+                    <i class="fas fa-redo"></i>
+                    Tra cứu khác
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#" th:href="@{/}">Trang chủ</a>
+                <a href="#" th:href="@{/features}">Tính năng</a>
+                <a href="#" th:href="@{/vote}">Bầu cử</a>
+                <a href="#" th:href="@{/verify}">Xác minh</a>
+                <a href="#" th:href="@{/contact}">Liên hệ</a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 SEMS Blockchain Voting. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- JS -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/web3.min.js}"></script>
+
+<script>
+    function switchTab(tabName) {
+        // Remove active class from all tabs
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+
+        // Add active class to selected tab
+        event.target.classList.add('active');
+        document.getElementById(`${tabName}-tab`).classList.add('active');
+
+        // Reset search
+        resetSearch();
+    }
+
+    function verifyByTxHash(e) {
+        e.preventDefault();
+        performSearch();
+    }
+
+    function verifyByWallet(e) {
+        e.preventDefault();
+        performSearch();
+    }
+
+    function verifyByVoteId(e) {
+        e.preventDefault();
+        performSearch();
+    }
+
+    function performSearch() {
+        // Hide result card
+        document.getElementById('resultCard').classList.remove('show');
+
+        // Show loading
+        document.getElementById('loadingState').classList.add('show');
+
+        // Simulate API call
+        setTimeout(() => {
+            // Hide loading
+            document.getElementById('loadingState').classList.remove('show');
+
+            // Show result
+            document.getElementById('resultCard').classList.add('show');
+
+            // Smooth scroll to result
+            document.getElementById('resultCard').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }, 2000);
+    }
+
+    function resetSearch() {
+        document.getElementById('resultCard').classList.remove('show');
+        document.querySelectorAll('.search-input').forEach(input => {
+            input.value = '';
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
