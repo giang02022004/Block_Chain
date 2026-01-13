@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="no-js" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>Tính năng - SEMS Blockchain Voting</title>
+    <meta name="description" content="Khám phá các tính năng vượt trội của hệ thống bầu cử blockchain" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap-5.0.0-beta1.min.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/animate.css}" />
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            color: #334155;
+            line-height: 1.6;
+            background: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: var(--dark-gradient);
+            padding: 160px 0 100px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                    radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(118, 75, 162, 0.2) 0%, transparent 50%);
+            animation: gradientShift 10s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .hero-title {
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-title .highlight {
+            background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+
+        /* Core Features Section */
+        .core-features-section {
+            padding: 100px 0;
+            background: white;
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+
+        .section-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            font-size: 20px;
+            color: #64748b;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px);
+            box-shadow: var(--hover-shadow);
+            border-color: rgba(102, 126, 234, 0.2);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon-wrapper {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .feature-card:hover .feature-icon-wrapper {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .feature-card:nth-child(2) .feature-icon-wrapper {
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+        }
+
+        .feature-card:nth-child(2) .feature-icon {
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-card:nth-child(3) .feature-icon-wrapper {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%);
+        }
+
+        .feature-card:nth-child(3) .feature-icon {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-card:nth-child(4) .feature-icon-wrapper {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+        }
+
+        .feature-card:nth-child(4) .feature-icon {
+            background: var(--warning-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-card:nth-child(5) .feature-icon-wrapper {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(255, 193, 7, 0.1) 100%);
+        }
+
+        .feature-card:nth-child(5) .feature-icon {
+            background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-card:nth-child(6) .feature-icon-wrapper {
+            background: linear-gradient(135deg, rgba(233, 30, 99, 0.1) 0%, rgba(156, 39, 176, 0.1) 100%);
+        }
+
+        .feature-card:nth-child(6) .feature-icon {
+            background: linear-gradient(135deg, #e91e63 0%, #9c27b0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .feature-description {
+            color: #64748b;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* Technology Stack Section */
+        .tech-stack-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .tech-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--hover-shadow);
+            border-color: rgba(102, 126, 234, 0.2);
+        }
+
+        .tech-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #667eea;
+        }
+
+        .tech-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .tech-description {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Comparison Section */
+        .comparison-section {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .comparison-container {
+            max-width: 1100px;
+            margin: 60px auto 0;
+        }
+
+        .comparison-table {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .comparison-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+            padding: 30px 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-bottom: 3px solid #e2e8f0;
+        }
+
+        .comparison-header-item {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            text-align: center;
+        }
+
+        .comparison-header-item:first-child {
+            text-align: left;
+        }
+
+        .comparison-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+            padding: 25px 40px;
+            border-bottom: 1px solid #f1f5f9;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-row:hover {
+            background: #f8fafc;
+        }
+
+        .comparison-feature {
+            font-size: 16px;
+            font-weight: 600;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .comparison-feature i {
+            font-size: 20px;
+            color: #667eea;
+        }
+
+        .comparison-value {
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .check-icon {
+            color: #38ef7d;
+        }
+
+        .cross-icon {
+            color: #f5576c;
+        }
+
+        /* Process Flow Section */
+        .process-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .process-timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 60px auto 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin: 0 50px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-right: 50%;
+            padding-right: 90px;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-left: 50%;
+            padding-left: 90px;
+        }
+
+        .timeline-content:hover {
+            transform: scale(1.05);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .timeline-number {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            z-index: 10;
+        }
+
+        .timeline-item:nth-child(2) .timeline-number {
+            background: var(--secondary-gradient);
+        }
+
+        .timeline-item:nth-child(3) .timeline-number {
+            background: var(--accent-gradient);
+        }
+
+        .timeline-item:nth-child(4) .timeline-number {
+            background: var(--warning-gradient);
+        }
+
+        .timeline-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+
+        .timeline-description {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 100px 0;
+            background: var(--dark-gradient);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                    radial-gradient(circle at 30% 50%, rgba(56, 239, 125, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 50%);
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 25px;
+        }
+
+        .cta-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-cta {
+            background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+            color: white;
+            padding: 18px 50px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 18px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 20px rgba(56, 239, 125, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(56, 239, 125, 0.4);
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1f3a;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 50px;
+            margin-bottom: 40px;
+        }
+
+        .footer-about h4 {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .footer-about p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary-gradient);
+            transform: translateY(-5px);
+        }
+
+        .footer-links h5 {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-on-scroll {
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 42px;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            .comparison-header,
+            .comparison-row {
+                grid-template-columns: 2fr 1fr 1fr;
+                padding: 20px 25px;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                margin: 0 0 0 80px;
+                padding: 30px;
+            }
+
+            .timeline-number {
+                left: 30px;
+            }
+
+            .timeline-line {
+                left: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .features-grid,
+            .tech-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-header,
+            .comparison-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .comparison-header-item:not(:first-child),
+            .comparison-value {
+                text-align: left;
+                justify-content: flex-start;
+            }
+
+            .cta-title {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#" th:href="@{/}">
+                <i class="fas fa-shield-alt"></i>
+                <span>SEMS Voting</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/}">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" th:href="@{/features}">Tính năng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/vote}">Bầu cử</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/verify}">Xác minh</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/contact}">Liên hệ</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-rocket"></i>
+                <span>Công nghệ tiên tiến 2025</span>
+            </div>
+            <h1 class="hero-title">
+                Tính năng <span class="highlight">Vượt trội</span><br/>
+                của Blockchain Voting
+            </h1>
+            <p class="hero-subtitle">
+                Hệ thống bầu cử blockchain với công nghệ tiên tiến nhất,
+                mang đến trải nghiệm bỏ phiếu an toàn, minh bạch và hiệu quả
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Core Features Section -->
+<section class="core-features-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Tính năng cốt lõi</div>
+            <h2 class="section-title">Điểm mạnh vượt trội</h2>
+            <p class="section-subtitle">
+                Khám phá những tính năng độc đáo giúp hệ thống của chúng tôi
+                trở thành lựa chọn hàng đầu cho bầu cử hiện đại
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-lock feature-icon"></i>
+                </div>
+                <h3 class="feature-title">Bảo mật tuyệt đối</h3>
+                <p class="feature-description">
+                    Dữ liệu được mã hóa end-to-end và lưu trữ trên blockchain với công nghệ
+                    cryptographic hashing, đảm bảo không thể bị sửa đổi hoặc xóa bỏ sau khi
+                    đã được ghi nhận vào chuỗi khối.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-eye feature-icon"></i>
+                </div>
+                <h3 class="feature-title">Minh bạch hoàn toàn</h3>
+                <p class="feature-description">
+                    Mọi giao dịch bỏ phiếu đều được ghi lại công khai trên blockchain và có thể
+                    kiểm tra bất cứ lúc nào. Cử tri có thể xác minh phiếu bầu của mình đảm bảo
+                    tính công khai và minh bạch tuyệt đối.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-project-diagram feature-icon"></i>
+                </div>
+                <h3 class="feature-title">Phi tập trung</h3>
+                <p class="feature-description">
+                    Không có điểm trung tâm nào kiểm soát toàn bộ hệ thống. Dữ liệu được phân tán
+                    trên nhiều node khác nhau, đảm bảo tính công bằng, độc lập và chống lại
+                    mọi hình thức can thiệp.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-clock feature-icon"></i>
+                </div>
+                <h3 class="feature-title">Cập nhật thời gian thực</h3>
+                <p class="feature-description">
+                    Kết quả bầu cử được cập nhật real-time ngay sau khi có phiếu bầu mới được
+                    ghi nhận. Smart contract tự động tính toán và hiển thị kết quả một cách
+                    chính xác và nhanh chóng.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-mobile-alt feature-icon"></i>
+                </div>
+                <h3 class="feature-title">Giao diện thân thiện</h3>
+                <p class="feature-description">
+                    Thiết kế UI/UX hiện đại, trực quan và dễ sử dụng. Cử tri có thể bỏ phiếu
+                    dễ dàng chỉ với vài cú click chuột trên mọi thiết bị: desktop, tablet
+                    hay smartphone.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-user-check feature-icon"></i>
+                </div>
+                <h3 class="feature-title">Xác thực chính xác</h3>
+                <p class="feature-description">
+                    Hệ thống xác thực danh tính thông qua blockchain wallet đảm bảo mỗi cử tri
+                    chỉ được bỏ phiếu một lần duy nhất. Smart contract tự động kiểm tra và
+                    ngăn chặn bỏ phiếu trùng lặp.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Technology Stack Section -->
+<section class="tech-stack-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Công nghệ</div>
+            <h2 class="section-title">Nền tảng công nghệ</h2>
+            <p class="section-subtitle">
+                Hệ thống được xây dựng trên nền tảng công nghệ blockchain hàng đầu thế giới
+            </p>
+        </div>
+
+        <div class="tech-grid">
+            <div class="tech-card">
+                <div class="tech-logo">
+                    <i class="fab fa-ethereum"></i>
+                </div>
+                <h4 class="tech-name">Ethereum</h4>
+                <p class="tech-description">
+                    Nền tảng blockchain với smart contract mạnh mẽ
+                </p>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-logo">
+                    <i class="fas fa-file-contract"></i>
+                </div>
+                <h4 class="tech-name">Smart Contracts</h4>
+                <p class="tech-description">
+                    Tự động hóa quy trình bỏ phiếu và kiểm đếm
+                </p>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-logo">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h4 class="tech-name">MetaMask</h4>
+                <p class="tech-description">
+                    Ví điện tử an toàn cho xác thực người dùng
+                </p>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-logo">
+                    <i class="fab fa-react"></i>
+                </div>
+                <h4 class="tech-name">React.js</h4>
+                <p class="tech-description">
+                    Giao diện người dùng hiện đại và responsive
+                </p>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-logo">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h4 class="tech-name">IPFS</h4>
+                <p class="tech-description">
+                    Lưu trữ dữ liệu phân tán và bảo mật
+                </p>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-logo">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h4 class="tech-name">Cryptography</h4>
+                <p class="tech-description">
+                    Mã hóa dữ liệu cấp độ quân sự
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Comparison Section -->
+<section class="comparison-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">So sánh</div>
+            <h2 class="section-title">Blockchain vs Hệ thống truyền thống</h2>
+            <p class="section-subtitle">
+                So sánh rõ ràng giữa hệ thống bầu cử blockchain và phương thức truyền thống
+            </p>
+        </div>
+
+        <div class="comparison-container">
+            <div class="comparison-table">
+                <div class="comparison-header">
+                    <div class="comparison-header-item">Tính năng</div>
+                    <div class="comparison-header-item">Blockchain</div>
+                    <div class="comparison-header-item">Truyền thống</div>
+                </div>
+
+                <div class="comparison-row">
+                    <div class="comparison-feature">
+                        <i class="fas fa-lock"></i>
+                        <span>Bảo mật dữ liệu</span>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-times-circle cross-icon"></i>
+                    </div>
+                </div>
+
+                <div class="comparison-row">
+                    <div class="comparison-feature">
+                        <i class="fas fa-eye"></i>
+                        <span>Minh bạch</span>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-times-circle cross-icon"></i>
+                    </div>
+                </div>
+
+                <div class="comparison-row">
+                    <div class="comparison-feature">
+                        <i class="fas fa-bolt"></i>
+                        <span>Kết quả nhanh</span>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-times-circle cross-icon"></i>
+                    </div>
+                </div>
+
+                <div class="comparison-row">
+                    <div class="comparison-feature">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>Chi phí thấp</span>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-times-circle cross-icon"></i>
+                    </div>
+                </div>
+
+                <div class="comparison-row">
+                    <div class="comparison-feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Chống gian lận</span>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-times-circle cross-icon"></i>
+                    </div>
+                </div>
+
+                <div class="comparison-row">
+                    <div class="comparison-feature">
+                        <i class="fas fa-check-double"></i>
+                        <span>Có thể xác minh</span>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </div>
+                    <div class="comparison-value">
+                        <i class="fas fa-times-circle cross-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Process Flow Section -->
+<section class="process-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Quy trình</div>
+            <h2 class="section-title">Cách thức hoạt động</h2>
+            <p class="section-subtitle">
+                Quy trình bỏ phiếu đơn giản và an toàn chỉ với 4 bước
+            </p>
+        </div>
+
+        <div class="process-timeline">
+            <div class="timeline-line"></div>
+
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Kết nối Ví</h3>
+                    <p class="timeline-description">
+                        Kết nối ví MetaMask của bạn với hệ thống để xác thực danh tính.
+                        Ví blockchain đóng vai trò như chứng minh nhân dân số của bạn trong thế giới Web3.
+                    </p>
+                </div>
+                <div class="timeline-number">1</div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Chọn Cuộc Bầu Cử</h3>
+                    <p class="timeline-description">
+                        Xem danh sách các cuộc bầu cử đang diễn ra và chọn cuộc bầu cử bạn muốn tham gia.
+                        Hệ thống hiển thị thông tin chi tiết về từng cuộc bầu cử.
+                    </p>
+                </div>
+                <div class="timeline-number">2</div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Bỏ Phiếu</h3>
+                    <p class="timeline-description">
+                        Chọn ứng viên mà bạn ủng hộ và xác nhận giao dịch trên MetaMask.
+                        Phiếu bầu của bạn sẽ được mã hóa và ghi lên blockchain ngay lập tức.
+                    </p>
+                </div>
+                <div class="timeline-number">3</div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Xác Minh</h3>
+                    <p class="timeline-description">
+                        Kiểm tra phiếu bầu của bạn trên blockchain bất cứ lúc nào.
+                        Bạn có thể xác minh rằng phiếu bầu đã được ghi nhận chính xác và không bị thay đổi.
+                    </p>
+                </div>
+                <div class="timeline-number">4</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2 class="cta-title">Sẵn sàng trải nghiệm?</h2>
+            <p class="cta-subtitle">
+                Tham gia hệ thống bầu cử blockchain ngay hôm nay và trải nghiệm
+                sự khác biệt của công nghệ tiên tiến
+            </p>
+            <a href="#" th:href="@{/}" class="btn-cta">
+                <i class="fas fa-rocket"></i>
+                Bắt đầu ngay
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-about">
+                <h4><i class="fas fa-shield-alt"></i> SEMS Blockchain Voting</h4>
+                <p>
+                    Hệ thống bầu cử điện tử sử dụng công nghệ blockchain,
+                    đảm bảo tính minh bạch, bảo mật và công bằng trong mọi cuộc bầu cử.
+                </p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h5>Liên kết</h5>
+                <ul>
+                    <li><a href="#" th:href="@{/}">Trang chủ</a></li>
+                    <li><a href="#" th:href="@{/features}">Tính năng</a></li>
+                    <li><a href="#" th:href="@{/elections}">Bầu cử</a></li>
+                    <li><a href="#" th:href="@{/verify}">Xác minh</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h5>Hỗ trợ</h5>
+                <ul>
+                    <li><a href="#" th:href="@{/docs}">Tài liệu</a></li>
+                    <li><a href="#" th:href="@{/faq}">FAQ</a></li>
+                    <li><a href="#" th:href="@{/contact}">Liên hệ</a></li>
+                    <li><a href="#" th:href="@{/support}">Hỗ trợ</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h5>Liên hệ</h5>
+                <ul>
+                    <li><i class="fas fa-envelope"></i> support@sems.edu.vn</li>
+                    <li><i class="fas fa-phone"></i> 0123 456 789</li>
+                    <li><i class="fas fa-map-marker-alt"></i> TP. Hồ Chí Minh</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 SEMS Blockchain Voting. All rights reserved. Powered by Blockchain Technology</p>
+        </div>
+    </div>
+</footer>
+
+<!-- JS -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script>
+    // Animate on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-on-scroll');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.feature-card, .tech-card, .timeline-item').forEach(el => {
+        observer.observe(el);
+    });
+</script>
+</body>
+</html>
