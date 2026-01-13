@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="no-js" lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="x-ua-compatible" content="ie=edge" />
+  <title>Quản trị - SEMS Blockchain Voting</title>
+  <meta name="description" content="Trang quản trị hệ thống bầu cử blockchain" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" th:href="@{/css/bootstrap-5.0.0-beta1.min.css}" />
+  <link rel="stylesheet" th:href="@{/css/LineIcons.2.0.css}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --sidebar-bg: linear-gradient(180deg, #1a1f3a 0%, #2d3561 100%);
+      --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      --hover-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styling */
+    .admin-sidebar {
+      background: var(--sidebar-bg);
+      min-height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 280px;
+      z-index: 1000;
+      padding-top: 90px;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 0 25px 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 20px 0;
+      margin: 0;
+    }
+
+    .sidebar-nav li {
+      margin: 5px 15px;
+    }
+
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: rgba(255, 255, 255, 0.7);
+      padding: 15px 20px;
+      text-decoration: none;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .sidebar-nav li a i {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .sidebar-nav li a:hover,
+    .sidebar-nav li a.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .sidebar-nav li a.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    /* Header Styling */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 280px;
+      right: 0;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      padding: 20px 40px;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-title {
+      font-size: 24px;
+      font-weight: 700;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notification-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #64748b;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+
+    .notification-btn:hover {
+      background: #f1f5f9;
+      color: #667eea;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: #f5576c;
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      background: #f8fafc;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .user-profile:hover {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* Main Content */
+    .admin-content {
+      margin-left: 280px;
+      padding: 120px 40px 40px;
+      transition: all 0.3s ease;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary-gradient);
+    }
+
+    .stat-card:nth-child(2)::before {
+      background: var(--success-gradient);
+    }
+
+    .stat-card:nth-child(3)::before {
+      background: var(--warning-gradient);
+    }
+
+    .stat-card:nth-child(4)::before {
+      background: var(--info-gradient);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--hover-shadow);
+    }
+
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+      color: #667eea;
+    }
+
+    .stat-card:nth-child(2) .stat-icon {
+      background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+      color: #11998e;
+    }
+
+    .stat-card:nth-child(3) .stat-icon {
+      background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+      color: #f5576c;
+    }
+
+    .stat-card:nth-child(4) .stat-icon {
+      background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%);
+      color: #4facfe;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #94a3b8;
+      font-weight: 500;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .stat-change {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stat-change.positive {
+      color: #10b981;
+    }
+
+    .stat-change.negative {
+      color: #ef4444;
+    }
+
+    /* Admin Cards */
+    .admin-card {
+      background: white;
+      border-radius: 20px;
+      padding: 35px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 30px;
+      transition: all 0.3s ease;
+    }
+
+    .admin-card:hover {
+      box-shadow: var(--hover-shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-success {
+      background: var(--success-gradient);
+      color: white;
+      box-shadow: 0 4px 12px rgba(17, 153, 142, 0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+      color: white;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #ff9800 0%, #ffb300 100%);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    /* Table Styling */
+    .table-responsive {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table {
+      margin-bottom: 0;
+    }
+
+    .table thead {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .table thead th {
+      padding: 18px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border: none;
+    }
+
+    .table tbody td {
+      padding: 20px;
+      vertical-align: middle;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .table tbody tr {
+      transition: all 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+      background: #f8fafc;
+      transform: scale(1.01);
+    }
+
+    /* Badges */
+    .badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .badge.bg-success {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+    }
+
+    .badge.bg-primary {
+      background: var(--primary-gradient) !important;
+    }
+
+    .badge.bg-danger {
+      background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%) !important;
+    }
+
+    .badge.bg-secondary {
+      background: linear-gradient(135deg, #64748b 0%, #94a3b8 100%) !important;
+    }
+
+    /* Forms */
+    .form-control {
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      padding: 14px 18px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+      outline: none;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-content {
+      border-radius: 20px;
+      border: none;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-header {
+      border-bottom: 2px solid #f1f5f9;
+      padding: 25px 30px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .modal-body {
+      padding: 30px;
+    }
+
+    .modal-footer {
+      border-top: 2px solid #f1f5f9;
+      padding: 20px 30px;
+    }
+
+    /* Search and Filter Section */
+    .filter-section {
+      background: #f8fafc;
+      padding: 25px;
+      border-radius: 16px;
+      margin-bottom: 25px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+
+    .search-box input {
+      padding-left: 50px;
+    }
+
+    /* Animation */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .content-section {
+      animation: fadeInUp 0.6s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .admin-sidebar {
+        transform: translateX(-100%);
+      }
+
+      .admin-sidebar.active {
+        transform: translateX(0);
+      }
+
+      .admin-content,
+      .header {
+        margin-left: 0;
+        left: 0;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+  <div class="header-content">
+    <div class="header-title">
+      <i class="fas fa-shield-alt"></i> SEMS Admin Dashboard
+    </div>
+    <div class="user-menu">
+      <button class="notification-btn">
+        <i class="fas fa-bell"></i>
+        <span class="notification-badge">3</span>
+      </button>
+      <div class="user-profile dropdown" data-bs-toggle="dropdown">
+        <div class="user-avatar">A</div>
+        <div>
+          <div style="font-weight: 600; font-size: 14px; color: #1e293b;">Administrator</div>
+          <div style="font-size: 12px; color: #94a3b8;">admin@sems.edu.vn</div>
+        </div>
+        <i class="fas fa-chevron-down" style="color: #94a3b8; font-size: 12px;"></i>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" href="#"><i class="fas fa-user-circle"></i> Hồ sơ</a></li>
+          <li><a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Cài đặt</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="#" th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<div class="admin-sidebar">
+  <ul class="sidebar-nav">
+    <li><a href="#" onclick="showSection('dashboard')" class="active">
+      <i class="fas fa-chart-line"></i> <span>Dashboard</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('elections')">
+      <i class="fas fa-vote-yea"></i> <span>Quản lý bầu cử</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('users')">
+      <i class="fas fa-users"></i> <span>Quản lý người dùng</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('votes')">
+      <i class="fas fa-check-double"></i> <span>Quản lý bình chọn</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('blockchain')">
+      <i class="fas fa-cubes"></i> <span>Blockchain</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('reports')">
+      <i class="fas fa-chart-bar"></i> <span>Báo cáo & Phân tích</span>
+    </a></li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="admin-content">
+  <!-- Dashboard Section -->
+  <div id="dashboard" class="content-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-poll"></i></div>
+        <div class="stat-label">Cuộc bầu cử</div>
+        <div class="stat-number">12</div>
+        <div class="stat-change positive"><i class="fas fa-arrow-up"></i> +2 tháng này</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-label">Người dùng</div>
+        <div class="stat-number">1,234</div>
+        <div class="stat-change positive"><i class="fas fa-arrow-up"></i> +156 người mới</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-thumbs-up"></i></div>
+        <div class="stat-label">Lượt bình chọn</div>
+        <div class="stat-number">5,678</div>
+        <div class="stat-change positive"><i class="fas fa-arrow-up"></i> +234 hôm nay</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-server"></i></div>
+        <div class="stat-label">Uptime hệ thống</div>
+        <div class="stat-number">99.9%</div>
+        <div class="stat-change positive"><i class="fas fa-check-circle"></i> Hoạt động tốt</div>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="card-header">
+        <h5 class="card-title"><i class="fas fa-history"></i> Hoạt động gần đây</h5>
+        <button class="btn btn-sm btn-primary">Xem tất cả</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+          <tr>
+            <th><i class="fas fa-clock"></i> Thời gian</th>
+            <th><i class="fas fa-tasks"></i> Hoạt động</th>
+            <th><i class="fas fa-user"></i> Người dùng</th>
+            <th><i class="fas fa-info-circle"></i> Trạng thái</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>10:30 AM</td>
+            <td><strong>Tạo cuộc bầu cử mới</strong></td>
+            <td>admin@sems.edu.vn</td>
+            <td><span class="badge bg-success"><i class="fas fa-check"></i> Thành công</span></td>
+          </tr>
+          <tr>
+            <td>09:15 AM</td>
+            <td><strong>Người dùng đăng ký</strong></td>
+            <td>user123@student.edu.vn</td>
+            <td><span class="badge bg-primary"><i class="fas fa-clock"></i> Chờ xác minh</span></td>
+          </tr>
+          <tr>
+            <td>08:45 AM</td>
+            <td><strong>Cập nhật thông tin blockchain</strong></td>
+            <td>System</td>
+            <td><span class="badge bg-success"><i class="fas fa-sync"></i> Đã đồng bộ</span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elections Management Section -->
+  <div id="elections" class="content-section" style="display: none;">
+    <div class="admin-card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-vote-yea"></i> Quản lý bầu cử</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createElectionModal">
+          <i class="fas fa-plus"></i> Tạo bầu cử mới
+        </button>
+      </div>
+
+      <div class="filter-section">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" class="form-control" placeholder="Tìm kiếm cuộc bầu cử...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-control">
+              <option>Tất cả trạng thái</option>
+              <option>Đang diễn ra</option>
+              <option>Sắp diễn ra</option>
+              <option>Đã kết thúc</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-control">
+              <option>Sắp xếp: Mới nhất</option>
+              <option>Cũ nhất</option>
+              <option>Nhiều vote nhất</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tên cuộc bầu cử</th>
+            <th>Ngày bắt đầu</th>
+            <th>Ngày kết thúc</th>
+            <th>Trạng thái</th>
+            <th>Lượt vote</th>
+            <th>Hành động</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><strong>#001</strong></td>
+            <td><strong>Chủ tịch Hội Sinh Viên 2025</strong></td>
+            <td>01/12/2025</td>
+            <td>15/12/2025</td>
+            <td><span class="badge bg-success">Đang diễn ra</span></td>
+            <td><strong>234</strong></td>
+            <td>
+              <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Sửa</button>
+              <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Xóa</button>
+              <button class="btn btn-sm btn-success"><i class="fas fa-chart-pie"></i> Kết quả</button>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>#002</strong></td>
+            <td><strong>Ban Chấp Hành Khoa CNTT</strong></td>
+            <td>10/11/2025</td>
+            <td>25/11/2025</td>
+            <td><span class="badge bg-secondary">Đã kết thúc</span></td>
+            <td><strong>156</strong></td>
+            <td>
+              <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Sửa</button>
+              <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Xóa</button>
+              <button class="btn btn-sm btn-success"><i class="fas fa-chart-pie"></i> Kết quả</button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Management Section -->
+  <div id="users" class="content-section" style="display: none;">
+    <div class="admin-card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-users"></i> Quản lý người dùng</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+          <i class="fas fa-user-plus"></i> Thêm người dùng
+        </button>
+      </div>
+
+      <div class="filter-section">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" class="form-control" placeholder="Tìm kiếm người dùng...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-control">
+              <option>Tất cả vai trò</option>
+              <option>Admin</option>
+              <option>Sinh viên</option>
+              <option>Giảng viên</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-control">
+              <option>Tất cả trạng thái</option>
+              <option>Hoạt động</option>
+              <option>Đã khóa</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Họ tên</th>
+            <th>Vai trò</th>
+            <th>Trạng thái</th>
+            <th>Ngày tạo</th>
+            <th>Hành động</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><strong>#001</strong></td>
+            <td>admin@sems.edu.vn</td>
+            <td><strong>Quản trị viên</strong></td>
+            <td><span class="badge bg-danger">Admin</span></td>
+            <td><span class="badge bg-success">Hoạt động</span></td>
+            <td>01/01/2025</td>
+            <td>
+              <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Sửa</button>
+              <button class="btn btn-sm btn-danger"><i class="fas fa-lock"></i> Khóa</button>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>#002</strong></td>
+            <td>student1@student.edu.vn</td>
+            <td><strong>Nguyễn Văn A</strong></td>
+            <td><span class="badge bg-primary">Sinh viên</span></td>
+            <td><span class="badge bg-success">Hoạt động</span></td>
+            <td>15/01/2025</td>
+            <td>
+              <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Sửa</button>
+              <button class="btn btn-sm btn-danger"><i class="fas fa-lock"></i> Khóa</button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Votes Management Section -->
+  <div id="votes" class="content-section" style="display: none;">
+    <div class="admin-card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-check-double"></i> Quản lý bình chọn</h2>
+        <button class="btn btn-primary"><i class="fas fa-download"></i> Xuất báo cáo</button>
+      </div>
+
+      <div class="filter-section">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <select class="form-control">
+              <option>Tất cả cuộc bầu cử</option>
+              <option>Chủ tịch Hội Sinh Viên 2025</option>
+              <option>Ban Chấp Hành Khoa CNTT</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <div class="search-box">
+              <i class="fas fa-wallet"></i>
+              <input type="text" class="form-control" placeholder="Tìm theo địa chỉ ví...">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="search-box">
+              <i class="fas fa-hashtag"></i>
+              <input type="text" class="form-control" placeholder="Tìm theo TX Hash...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>TX Hash</th>
+            <th>Cuộc bầu cử</th>
+            <th>Địa chỉ ví</th>
+            <th>Ứng viên</th>
+            <th>Thời gian</th>
+            <th>Block</th>
+            <th>Trạng thái</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><code>0x1234...abcd</code></td>
+            <td>Chủ tịch Hội SV</td>
+            <td><code>0x5678...efgh</code></td>
+            <td>Ứng viên #2</td>
+            <td>02/12/2025 14:30</td>
+            <td><strong>#12345</strong></td>
+            <td><span class="badge bg-success"><i class="fas fa-check-circle"></i> Xác nhận</span></td>
+          </tr>
+          <tr>
+            <td><code>0x9876...dcba</code></td>
+            <td>BCH Khoa CNTT</td>
+            <td><code>0x4321...hgfe</code></td>
+            <td>Ứng viên #1</td>
+            <td>01/12/2025 10:15</td>
+            <td><strong>#12344</strong></td>
+            <td><span class="badge bg-success"><i class="fas fa-check-circle"></i> Xác nhận</span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blockchain Section -->
+  <div id="blockchain" class="content-section" style="display: none;">
+    <h2 class="mb-4"><i class="fas fa-cubes"></i> Thông tin Blockchain</h2>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="admin-card">
+          <h5 class="card-title"><i class="fas fa-network-wired"></i> Trạng thái mạng</h5>
+          <div class="result-item d-flex justify-content-between py-3 border-bottom">
+            <strong>Kết nối:</strong>
+            <span class="badge bg-success"><i class="fas fa-wifi"></i> Kết nối</span>
+          </div>
+          <div class="result-item d-flex justify-content-between py-3 border-bottom">
+            <strong>Block hiện tại:</strong>
+            <span><code>#12345678</code></span>
+          </div>
+          <div class="result-item d-flex justify-content-between py-3">
+            <strong>Gas Price:</strong>
+            <span><strong>20 Gwei</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="admin-card">
+          <h5 class="card-title"><i class="fas fa-file-contract"></i> Smart Contract</h5>
+          <div class="result-item d-flex justify-content-between py-3 border-bottom">
+            <strong>Địa chỉ Contract:</strong>
+            <span><code>0xabcd...1234</code></span>
+          </div>
+          <div class="result-item d-flex justify-content-between py-3 border-bottom">
+            <strong>Phiên bản:</strong>
+            <span class="badge bg-primary">v1.0.0</span>
+          </div>
+          <div class="result-item d-flex justify-content-between py-3">
+            <strong>Tổng giao dịch:</strong>
+            <span><strong>5,678</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports Section -->
+  <div id="reports" class="content-section" style="display: none;">
+    <div class="admin-card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-chart-bar"></i> Báo cáo & Phân tích</h2>
+      </div>
+
+      <div class="row">
+        <div class="col-md-3 mb-3">
+          <button class="btn btn-primary w-100" style="padding: 20px;">
+            <i class="fas fa-file-alt" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>
+            <strong>Báo cáo tổng quan</strong>
+          </button>
+        </div>
+        <div class="col-md-3 mb-3">
+          <button class="btn btn-primary w-100" style="padding: 20px;">
+            <i class="fas fa-users" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>
+            <strong>Báo cáo người dùng</strong>
+          </button>
+        </div>
+        <div class="col-md-3 mb-3">
+          <button class="btn btn-primary w-100" style="padding: 20px;">
+            <i class="fas fa-vote-yea" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>
+            <strong>Báo cáo bầu cử</strong>
+          </button>
+        </div>
+        <div class="col-md-3 mb-3">
+          <button class="btn btn-primary w-100" style="padding: 20px;">
+            <i class="fas fa-cubes" style="font-size: 24px; display: block; margin-bottom: 10px;"></i>
+            <strong>Báo cáo blockchain</strong>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Election Modal -->
+<div class="modal fade" id="createElectionModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Tạo cuộc bầu cử mới</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label class="form-label">Tên cuộc bầu cử</label>
+            <input type="text" class="form-control" placeholder="Nhập tên cuộc bầu cử">
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Ngày bắt đầu</label>
+                <input type="datetime-local" class="form-control">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Ngày kết thúc</label>
+                <input type="datetime-local" class="form-control">
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mô tả</label>
+            <textarea class="form-control" rows="3" placeholder="Mô tả cuộc bầu cử"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Ứng viên</label>
+            <div id="candidatesList">
+              <div class="input-group mb-2">
+                <input type="text" class="form-control" placeholder="Tên ứng viên">
+                <button class="btn btn-outline-danger" type="button"><i class="fas fa-times"></i></button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-primary" onclick="addCandidate()">
+              <i class="fas fa-plus"></i> Thêm ứng viên
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-primary"><i class="fas fa-check"></i> Tạo bầu cử</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-user-plus"></i> Thêm người dùng mới</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" placeholder="email@example.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Họ tên</label>
+            <input type="text" class="form-control" placeholder="Nhập họ tên">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Vai trò</label>
+            <select class="form-control">
+              <option>Sinh viên</option>
+              <option>Giảng viên</option>
+              <option>Admin</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mật khẩu tạm thời</label>
+            <input type="password" class="form-control" placeholder="Nhập mật khẩu">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-primary"><i class="fas fa-check"></i> Thêm người dùng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/wow.min.js}"></script>
+<script th:src="@{/js/tiny-slider.js}"></script>
+<script th:src="@{/js/main.js}"></script>
+
+<script>
+  function showSection(sectionId) {
+    const sections = document.querySelectorAll('.content-section');
+    sections.forEach(section => section.style.display = 'none');
+
+    document.getElementById(sectionId).style.display = 'block';
+
+    const navItems = document.querySelectorAll('.sidebar-nav a');
+    navItems.forEach(item => item.classList.remove('active'));
+    event.target.closest('a').classList.add('active');
+  }
+
+  function addCandidate() {
+    const candidatesList = document.getElementById('candidatesList');
+    const newCandidate = document.createElement('div');
+    newCandidate.className = 'input-group mb-2';
+    newCandidate.innerHTML = `
+      <input type="text" class="form-control" placeholder="Tên ứng viên">
+      <button class="btn btn-outline-danger" type="button" onclick="removeCandidate(this)">
+        <i class="fas fa-times"></i>
+      </button>
+    `;
+    candidatesList.appendChild(newCandidate);
+  }
+
+  function removeCandidate(button) {
+    button.parentElement.remove();
+  }
+</script>
+</body>
+</html>
