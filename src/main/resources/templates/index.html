@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="no-js" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>SEMS Blockchain Voting - Hệ thống bầu cử minh bạch & bảo mật</title>
+    <meta name="description" content="Hệ thống bầu cử điện tử sử dụng công nghệ blockchain, đảm bảo tính minh bạch, bảo mật và công bằng" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap-5.0.0-beta1.min.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/animate.css}" />
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            color: #334155;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Navigation */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+            transition: all 0.3s ease;
+        }
+
+        .header.scrolled {
+            padding: 10px 0;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand i {
+            font-size: 28px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-connect-wallet {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .btn-connect-wallet:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            background: var(--dark-gradient);
+            padding: 180px 0 120px;
+            overflow: hidden;
+            color: white;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                    radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(118, 75, 162, 0.2) 0%, transparent 50%);
+            animation: gradientShift 10s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero-badge i {
+            color: #38ef7d;
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .hero-title {
+            font-size: 64px;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 25px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-title .highlight {
+            background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            max-width: 600px;
+            animation: fadeInUp 1.2s ease;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            animation: fadeInUp 1.4s ease;
+        }
+
+        .btn-primary-large {
+            background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 20px rgba(56, 239, 125, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-primary-large:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(56, 239, 125, 0.4);
+        }
+
+        .btn-secondary-large {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-secondary-large:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-4px);
+        }
+
+        .hero-image {
+            position: relative;
+            animation: fadeInRight 1.5s ease;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 600px;
+            filter: drop-shadow(0 20px 60px rgba(0, 0, 0, 0.3));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: white;
+            padding: 80px 0;
+            margin-top: -60px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stats-container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: var(--hover-shadow);
+            padding: 50px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(180deg, transparent, #e2e8f0, transparent);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            background: var(--primary-gradient);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 900;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+
+        .section-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            font-size: 20px;
+            color: #64748b;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 35px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 45px 35px;
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #667eea;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .feature-card:nth-child(2) .feature-icon {
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+            color: #11998e;
+        }
+
+        .feature-card:nth-child(3) .feature-icon {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%);
+            color: #4facfe;
+        }
+
+        .feature-card:nth-child(4) .feature-icon {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+            color: #f5576c;
+        }
+
+        .feature-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .feature-description {
+            color: #64748b;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* How It Works Section */
+        .how-it-works-section {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .step-card {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 25px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-card:nth-child(2) .step-number {
+            background: var(--secondary-gradient);
+        }
+
+        .step-card:nth-child(3) .step-number {
+            background: var(--accent-gradient);
+        }
+
+        .step-card:nth-child(4) .step-number {
+            background: var(--warning-gradient);
+        }
+
+        .step-connector {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+            z-index: 0;
+        }
+
+        .step-card:last-child .step-connector {
+            display: none;
+        }
+
+        .step-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .step-description {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        /* Elections Section */
+        .elections-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .elections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 35px;
+            margin-top: 60px;
+        }
+
+        .election-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .election-card:hover {
+            transform: translateY(-12px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .election-image {
+            height: 220px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .election-card:nth-child(2) .election-image {
+            background: var(--secondary-gradient);
+        }
+
+        .election-card:nth-child(3) .election-image {
+            background: var(--accent-gradient);
+        }
+
+        .election-image i {
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .election-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #38ef7d;
+            animation: pulse 2s ease infinite;
+        }
+
+        .election-content {
+            padding: 35px;
+        }
+
+        .election-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .election-meta {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .meta-item i {
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .election-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-box-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .stat-box-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .btn-vote {
+            width: 100%;
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-vote:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Verification Section */
+        .verification-section {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .verification-container {
+            max-width: 800px;
+            margin: 60px auto 0;
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .verification-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .verification-input {
+            flex: 1;
+            padding: 18px 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .verification-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-verify {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-verify:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .verification-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .verification-info p {
+            margin: 0;
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 100px 0;
+            background: var(--dark-gradient);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                    radial-gradient(circle at 30% 50%, rgba(56, 239, 125, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 50%);
+        }
+
+        .cta-content {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 25px;
+        }
+
+        .cta-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1f3a;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 80px 0 30px;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 50px;
+            margin-bottom: 50px;
+            padding-bottom: 50px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-about h4 {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .footer-about p {
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary-gradient);
+            transform: translateY(-5px);
+        }
+
+        .footer-links h5 {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .footer-links ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 48px;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            .stats-container {
+                padding: 30px;
+            }
+
+            .footer-top {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 36px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-item::after {
+                display: none;
+            }
+
+            .features-grid,
+            .elections-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .verification-form {
+                flex-direction: column;
+            }
+
+            .cta-title {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header" id="header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#" th:href="@{/}">
+                <i class="fas fa-shield-alt"></i>
+                <span>SEMS Voting</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/features}">Tính năng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/vote}">Bầu cử</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#verify">Xác minh</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/contact}">Liên hệ</a>
+                    </li>
+                    <li class="nav-item ms-3">
+                        <button class="btn-connect-wallet" onclick="connectWallet()">
+                            <i class="fab fa-ethereum"></i>
+                            Kết nối ví
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Hero Section -->
+<section class="hero-section" id="home">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <i class="fas fa-circle"></i>
+                        <span>Công nghệ Blockchain 2025</span>
+                    </div>
+                    <h1 class="hero-title">
+                        Bầu cử <span class="highlight">Minh bạch</span><br/>
+                        với Blockchain
+                    </h1>
+                    <p class="hero-subtitle">
+                        Hệ thống bầu cử điện tử hiện đại sử dụng công nghệ blockchain,
+                        đảm bảo tính minh bạch, bảo mật tuyệt đối và công bằng cho mọi cuộc bầu cử.
+                    </p>
+                    <div class="hero-buttons">
+                        <button class="btn-primary-large" onclick="scrollToSection('elections')">
+                            <i class="fas fa-vote-yea"></i>
+                            Bắt đầu bỏ phiếu
+                        </button>
+                        <button class="btn-secondary-large" onclick="scrollToSection('features')">
+                            <i class="fas fa-play-circle"></i>
+                            Tìm hiểu thêm
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image">
+                    <img src="https://via.placeholder.com/600x500/667eea/ffffff?text=Blockchain+Voting" alt="Blockchain Voting">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number">1,234</div>
+                <div class="stat-label">Tổng số cử tri</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-number">856</div>
+                <div class="stat-label">Đã bỏ phiếu</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="stat-number">24</div>
+                <div class="stat-label">Ứng viên</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-number">69.4%</div>
+                <div class="stat-label">Tỷ lệ tham gia</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Ưu điểm vượt trội</div>
+            <h2 class="section-title">Tại sao chọn Blockchain?</h2>
+            <p class="section-subtitle">
+                Hệ thống blockchain mang lại những ưu điểm vượt trội cho quy trình bầu cử hiện đại
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3 class="feature-title">Bảo mật tuyệt đối</h3>
+                <p class="feature-description">
+                    Phiếu bầu được mã hóa và lưu trữ trên blockchain với công nghệ cryptographic hashing,
+                    không thể sửa đổi hay xóa bỏ sau khi đã ghi nhận.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <h3 class="feature-title">Minh bạch hoàn toàn</h3>
+                <p class="feature-description">
+                    Mọi giao dịch vote đều công khai và có thể kiểm chứng. Cử tri có thể verify
+                    phiếu bầu của mình bất cứ lúc nào trên blockchain.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3 class="feature-title">Kết quả tức thời</h3>
+                <p class="feature-description">
+                    Kết quả được tính toán tự động trong thời gian thực. Không cần kiểm phiếu thủ công,
+                    tiết kiệm thời gian và chi phí.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="feature-title">Chống gian lận</h3>
+                <p class="feature-description">
+                    Smart contract tự động kiểm tra tính hợp lệ của mỗi phiếu bầu,
+                    ngăn chặn mọi hành vi gian lận và bỏ phiếu trùng lặp.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Quy trình đơn giản</div>
+            <h2 class="section-title">Cách thức hoạt động</h2>
+            <p class="section-subtitle">
+                Chỉ với 4 bước đơn giản, bạn có thể tham gia bỏ phiếu một cách an toàn và minh bạch
+            </p>
+        </div>
+
+        <div class="steps-container">
+            <div class="step-card">
+                <div class="step-connector"></div>
+                <div class="step-number">1</div>
+                <h3 class="step-title">Kết nối ví</h3>
+                <p class="step-description">
+                    Kết nối ví MetaMask của bạn với hệ thống để xác thực danh tính
+                </p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-connector"></div>
+                <div class="step-number">2</div>
+                <h3 class="step-title">Chọn cuộc bầu cử</h3>
+                <p class="step-description">
+                    Xem danh sách các cuộc bầu cử đang diễn ra và chọn cuộc bầu cử bạn muốn tham gia
+                </p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-connector"></div>
+                <div class="step-number">3</div>
+                <h3 class="step-title">Bỏ phiếu</h3>
+                <p class="step-description">
+                    Chọn ứng viên và xác nhận giao dịch trên MetaMask để hoàn tất bỏ phiếu
+                </p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">4</div>
+                <h3 class="step-title">Xác minh</h3>
+                <p class="step-description">
+                    Kiểm tra phiếu bầu của bạn trên blockchain bất cứ lúc nào
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Elections Section -->
+<section class="elections-section" id="elections">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Đang diễn ra</div>
+            <h2 class="section-title">Các cuộc bầu cử</h2>
+            <p class="section-subtitle">
+                Chọn kỳ bầu cử để tham gia bỏ phiếu. Đảm bảo bạn đã kết nối ví MetaMask
+            </p>
+        </div>
+
+        <div class="elections-grid">
+            <div class="election-card">
+                <div class="election-image">
+                    <i class="fas fa-user-tie"></i>
+                    <div class="election-status">
+                        <span class="status-dot"></span>
+                        Đang diễn ra
+                    </div>
+                </div>
+                <div class="election-content">
+                    <h3 class="election-title">Chủ tịch Hội Sinh Viên 2025</h3>
+                    <div class="election-meta">
+                        <div class="meta-item">
+                            <i class="far fa-calendar"></i>
+                            <span>01/12 - 15/12</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-users"></i>
+                            <span>1,234 cử tri</span>
+                        </div>
+                    </div>
+                    <div class="election-stats">
+                        <div class="stat-box">
+                            <div class="stat-box-number">856</div>
+                            <div class="stat-box-label">Đã bỏ phiếu</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-number">5</div>
+                            <div class="stat-box-label">Ứng viên</div>
+                        </div>
+                    </div>
+                    <button class="btn-vote" onclick="vote(1)">
+                        <i class="fas fa-vote-yea"></i>
+                        Bỏ phiếu ngay
+                    </button>
+                </div>
+            </div>
+
+            <div class="election-card">
+                <div class="election-image">
+                    <i class="fas fa-users"></i>
+                    <div class="election-status">
+                        <span class="status-dot"></span>
+                        Đang diễn ra
+                    </div>
+                </div>
+                <div class="election-content">
+                    <h3 class="election-title">Ban Chấp Hành Khoa CNTT</h3>
+                    <div class="election-meta">
+                        <div class="meta-item">
+                            <i class="far fa-calendar"></i>
+                            <span>05/12 - 20/12</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-users"></i>
+                            <span>456 cử tri</span>
+                        </div>
+                    </div>
+                    <div class="election-stats">
+                        <div class="stat-box">
+                            <div class="stat-box-number">234</div>
+                            <div class="stat-box-label">Đã bỏ phiếu</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-number">8</div>
+                            <div class="stat-box-label">Ứng viên</div>
+                        </div>
+                    </div>
+                    <button class="btn-vote" onclick="vote(2)">
+                        <i class="fas fa-vote-yea"></i>
+                        Bỏ phiếu ngay
+                    </button>
+                </div>
+            </div>
+
+            <div class="election-card">
+                <div class="election-image">
+                    <i class="fas fa-graduation-cap"></i>
+                    <div class="election-status" style="background: rgba(255, 200, 100, 0.95); color: #1e293b;">
+                        <span class="status-dot" style="background: #ff9800;"></span>
+                        Sắp diễn ra
+                    </div>
+                </div>
+                <div class="election-content">
+                    <h3 class="election-title">Đại biểu Đoàn Trường</h3>
+                    <div class="election-meta">
+                        <div class="meta-item">
+                            <i class="far fa-calendar"></i>
+                            <span>20/12 - 30/12</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-users"></i>
+                            <span>2,345 cử tri</span>
+                        </div>
+                    </div>
+                    <div class="election-stats">
+                        <div class="stat-box">
+                            <div class="stat-box-number">0</div>
+                            <div class="stat-box-label">Đã bỏ phiếu</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-number">12</div>
+                            <div class="stat-box-label">Ứng viên</div>
+                        </div>
+                    </div>
+                    <button class="btn-vote" disabled style="opacity: 0.6; cursor: not-allowed;">
+                        <i class="far fa-clock"></i>
+                        Chưa mở
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Verification Section -->
+<section class="verification-section" id="verify">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Xác minh phiếu bầu</div>
+            <h2 class="section-title">Kiểm tra phiếu bầu của bạn</h2>
+            <p class="section-subtitle">
+                Nhập Vote ID hoặc Transaction Hash để kiểm tra phiếu bầu của bạn
+                đã được ghi nhận chính xác trên blockchain
+            </p>
+        </div>
+
+        <div class="verification-container">
+            <form class="verification-form" onsubmit="verifyVote(event)">
+                <input
+                        type="text"
+                        class="verification-input"
+                        placeholder="Nhập Vote ID hoặc Transaction Hash (0x...)"
+                        required
+                >
+                <button type="submit" class="btn-verify">
+                    <i class="fas fa-search"></i> Xác minh
+                </button>
+            </form>
+
+            <div class="verification-info">
+                <p>
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Lưu ý:</strong> Vote ID được cung cấp sau khi bạn hoàn tất bỏ phiếu.
+                    Bạn có thể tìm thấy nó trong email xác nhận hoặc trên trang lịch sử giao dịch của ví.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2 class="cta-title">Sẵn sàng tham gia bỏ phiếu?</h2>
+            <p class="cta-subtitle">
+                Kết nối ví của bạn ngay hôm nay và trải nghiệm hệ thống bầu cử
+                minh bạch, bảo mật với công nghệ blockchain
+            </p>
+            <button class="btn-primary-large" onclick="connectWallet()">
+                <i class="fab fa-ethereum"></i>
+                Kết nối ví MetaMask
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-about">
+                <h4><i class="fas fa-shield-alt"></i> SEMS Blockchain Voting</h4>
+                <p>
+                    Hệ thống bầu cử điện tử sử dụng công nghệ blockchain,
+                    đảm bảo tính minh bạch, bảo mật và công bằng trong mọi cuộc bầu cử.
+                </p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h5>Liên kết</h5>
+                <ul>
+                    <li><a href="#home">Trang chủ</a></li>
+                    <li><a href="#features">Tính năng</a></li>
+                    <li><a href="#elections">Bầu cử</a></li>
+                    <li><a href="#verify">Xác minh</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h5>Hỗ trợ</h5>
+                <ul>
+                    <li><a href="#" th:href="@{/docs}">Tài liệu</a></li>
+                    <li><a href="#" th:href="@{/faq}">FAQ</a></li>
+                    <li><a href="#" th:href="@{/contact}">Liên hệ</a></li>
+                    <li><a href="#" th:href="@{/support}">Hỗ trợ</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h5>Liên hệ</h5>
+                <ul>
+                    <li><i class="fas fa-envelope"></i> support@sems.edu.vn</li>
+                    <li><i class="fas fa-phone"></i> 0123 456 789</li>
+                    <li><i class="fas fa-map-marker-alt"></i> TP. Hồ Chí Minh</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 SEMS Blockchain Voting. All rights reserved. Powered by Blockchain Technology</p>
+        </div>
+    </div>
+</footer>
+
+<!-- JS -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/web3.min.js}"></script>
+<script>
+    // Header scroll effect
+    window.addEventListener('scroll', () => {
+        const header = document.getElementById('header');
+        if (window.scrollY > 50) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
+        }
+    });
+
+    // Smooth scroll
+    function scrollToSection(sectionId) {
+        document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Connect wallet
+    async function connectWallet() {
+        if (typeof window.ethereum !== 'undefined') {
+            try {
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                alert('Ví đã được kết nối: ' + accounts[0]);
+            } catch (error) {
+                alert('Lỗi kết nối ví: ' + error.message);
+            }
+        } else {
+            alert('Vui lòng cài đặt MetaMask!');
+        }
+    }
+
+    // Vote function
+    function vote(electionId) {
+        alert('Chuyển đến trang bỏ phiếu cho cuộc bầu cử #' + electionId);
+        // window.location.href = '/vote/' + electionId;
+    }
+
+    // Verify vote
+    function verifyVote(event) {
+        event.preventDefault();
+        const input = event.target.querySelector('input').value;
+        alert('Đang xác minh: ' + input);
+        // Implement verification logic
+    }
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+</script>
+</body>
+</html>
