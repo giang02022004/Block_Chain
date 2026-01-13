@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="no-js" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>Bỏ phiếu - SEMS Blockchain Voting</title>
+    <meta name="description" content="Trang bỏ phiếu cho cuộc bầu cử" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap-5.0.0-beta1.min.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/animate.css}" />
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            color: #334155;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .nav-link:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .wallet-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .wallet-status i {
+            font-size: 18px;
+        }
+
+        .wallet-address {
+            font-family: 'Courier New', monospace;
+            color: #1e293b;
+        }
+
+        /* Election Header */
+        .election-header-section {
+            background: var(--dark-gradient);
+            padding: 140px 0 80px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .election-header-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                    radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(118, 75, 162, 0.2) 0%, transparent 50%);
+        }
+
+        .election-header-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .election-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(56, 239, 125, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border: 1px solid rgba(56, 239, 125, 0.3);
+        }
+
+        .election-badge i {
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .election-title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .election-period {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+        }
+
+        .election-stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Main Content */
+        .voting-section {
+            padding: 80px 0;
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-intro {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-intro h2 {
+            font-size: 36px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .section-intro p {
+            font-size: 18px;
+            color: #64748b;
+        }
+
+        /* Progress Bar */
+        .voting-progress {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 50px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .progress-percentage {
+            font-size: 24px;
+            font-weight: 900;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-bar-container {
+            height: 16px;
+            background: #f1f5f9;
+            border-radius: 50px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 50px;
+            transition: width 1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        /* Candidates Grid */
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 35px;
+        }
+
+        .candidate-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border: 3px solid transparent;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-12px);
+            box-shadow: var(--hover-shadow);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .candidate-card.selected {
+            border-color: #38ef7d;
+            box-shadow: 0 20px 60px rgba(56, 239, 125, 0.3);
+        }
+
+        .candidate-header {
+            height: 200px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .candidate-card:nth-child(2) .candidate-header {
+            background: var(--secondary-gradient);
+        }
+
+        .candidate-card:nth-child(3) .candidate-header {
+            background: var(--accent-gradient);
+        }
+
+        .candidate-card:nth-child(4) .candidate-header {
+            background: var(--warning-gradient);
+        }
+
+        .candidate-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            color: #667eea;
+            font-weight: 900;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .candidate-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            color: #1e293b;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .candidate-body {
+            padding: 35px 30px;
+        }
+
+        .candidate-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .candidate-info {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .candidate-slogan {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 25px;
+        }
+
+        .candidate-slogan i {
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .candidate-slogan p {
+            margin: 0;
+            color: #334155;
+            font-style: italic;
+            line-height: 1.7;
+        }
+
+        .vote-button {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .vote-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .vote-button.selected {
+            background: var(--secondary-gradient);
+            box-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
+        }
+
+        .vote-button:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .vote-button:disabled:hover {
+            transform: none;
+        }
+
+        /* Confirm Section */
+        .confirm-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 25px 0;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+        }
+
+        .confirm-section.active {
+            transform: translateY(0);
+        }
+
+        .confirm-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .selected-candidate-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .selected-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .selected-details h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .selected-details p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-cancel {
+            padding: 14px 30px;
+            background: #f1f5f9;
+            color: #334155;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-confirm {
+            padding: 14px 40px;
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(56, 239, 125, 0.4);
+        }
+
+        /* Modal */
+        .modal-content {
+            border-radius: 25px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            border-bottom: 2px solid #f1f5f9;
+            padding: 30px;
+            border-radius: 25px 25px 0 0;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .modal-body {
+            padding: 40px;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, rgba(56, 239, 125, 0.1) 0%, rgba(17, 153, 142, 0.1) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #38ef7d;
+        }
+
+        .transaction-info {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-label {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .transaction-value {
+            color: #1e293b;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1f3a;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 60px 0 30px;
+            margin-top: 100px;
+        }
+
+        .footer-content {
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .election-title {
+                font-size: 32px;
+            }
+
+            .candidates-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .confirm-content {
+                flex-direction: column;
+            }
+
+            .confirm-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn-cancel,
+            .btn-confirm {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#" th:href="@{/}">
+                <i class="fas fa-shield-alt"></i>
+                <span>SEMS Voting</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/index}">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/features}">Tính năng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/vote}">Bầu cử</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/verify}">Xác minh</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" th:href="@{/contact}">Liên hệ</a>
+                    </li>
+                    <li class="nav-item ms-3">
+                        <button class="btn-connect-wallet" onclick="connectWallet()">
+                            <i class="fab fa-ethereum"></i>
+                            Kết nối ví
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Election Header -->
+<section class="election-header-section">
+    <div class="container">
+        <div class="election-header-content">
+            <div class="election-badge">
+                <i class="fas fa-circle"></i>
+                <span>ĐANG DIỄN RA</span>
+            </div>
+            <h1 class="election-title">Chủ tịch Hội Sinh Viên 2025</h1>
+            <p class="election-period">
+                <i class="far fa-calendar"></i> Thời gian: 01/12/2025 - 07/12/2025
+            </p>
+            <div class="election-stats">
+                <div class="stat-item">
+                    <span class="stat-number">2,450</span>
+                    <span class="stat-label">Tổng số cử tri</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">1,823</span>
+                    <span class="stat-label">Đã bỏ phiếu</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">74.4%</span>
+                    <span class="stat-label">Tỷ lệ tham gia</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Voting Section -->
+<section class="voting-section">
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="voting-progress">
+            <div class="progress-header">
+                <span class="progress-title">Tiến độ bỏ phiếu</span>
+                <span class="progress-percentage">74.4%</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" style="width: 74.4%"></div>
+            </div>
+            <div class="progress-info">
+                <span><strong>1,823</strong> cử tri đã bỏ phiếu</span>
+                <span>Còn lại <strong>627</strong> cử tri</span>
+            </div>
+        </div>
+
+        <!-- Section Intro -->
+        <div class="section-intro">
+            <h2>Chọn ứng viên của bạn</h2>
+            <p>Vui lòng đọc kỹ thông tin của từng ứng viên trước khi bỏ phiếu</p>
+        </div>
+
+        <!-- Candidates Grid -->
+        <div class="candidates-grid">
+            <!-- Candidate 1 -->
+            <div class="candidate-card" id="candidate-1">
+                <div class="candidate-header">
+                    <div class="candidate-avatar">NVA</div>
+                    <div class="candidate-number">1</div>
+                </div>
+                <div class="candidate-body">
+                    <h3 class="candidate-name">Nguyễn Văn A</h3>
+                    <p class="candidate-info">
+                        <i class="fas fa-graduation-cap"></i> Sinh viên năm 3 - Công nghệ Thông tin
+                    </p>
+                    <div class="candidate-slogan">
+                        <i class="fas fa-quote-left"></i>
+                        <p>"Xây dựng môi trường sinh viên năng động, sáng tạo và phát triển toàn diện"</p>
+                    </div>
+                    <button class="vote-button" onclick="selectCandidate(1, 'Nguyễn Văn A', 'CNTT')">
+                        <i class="fas fa-check-circle"></i>
+                        Bỏ phiếu cho ứng viên này
+                    </button>
+                </div>
+            </div>
+
+            <!-- Candidate 2 -->
+            <div class="candidate-card" id="candidate-2">
+                <div class="candidate-header">
+                    <div class="candidate-avatar">TTB</div>
+                    <div class="candidate-number">2</div>
+                </div>
+                <div class="candidate-body">
+                    <h3 class="candidate-name">Trần Thị B</h3>
+                    <p class="candidate-info">
+                        <i class="fas fa-graduation-cap"></i> Sinh viên năm 4 - Quản trị Kinh doanh
+                    </p>
+                    <div class="candidate-slogan">
+                        <i class="fas fa-quote-left"></i>
+                        <p>"Kết nối sinh viên - Phát triển kỹ năng - Tạo dựng tương lai"</p>
+                    </div>
+                    <button class="vote-button" onclick="selectCandidate(2, 'Trần Thị B', 'Quản trị KD')">
+                        <i class="fas fa-check-circle"></i>
+                        Bỏ phiếu cho ứng viên này
+                    </button>
+                </div>
+            </div>
+
+            <!-- Candidate 3 -->
+            <div class="candidate-card" id="candidate-3">
+                <div class="candidate-header">
+                    <div class="candidate-avatar">LVC</div>
+                    <div class="candidate-number">3</div>
+                </div>
+                <div class="candidate-body">
+                    <h3 class="candidate-name">Lê Văn C</h3>
+                    <p class="candidate-info">
+                        <i class="fas fa-graduation-cap"></i> Sinh viên năm 3 - Kỹ thuật Điện tử
+                    </p>
+                    <div class="candidate-slogan">
+                        <i class="fas fa-quote-left"></i>
+                        <p>"Đổi mới sáng tạo - Hành động vì cộng đồng sinh viên"</p>
+                    </div>
+                    <button class="vote-button" onclick="selectCandidate(3, 'Lê Văn C', 'Kỹ thuật ĐT')">
+                        <i class="fas fa-check-circle"></i>
+                        Bỏ phiếu cho ứng viên này
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Confirm Section -->
+<div class="confirm-section" id="confirmSection">
+    <div class="container">
+        <div class="confirm-content">
+            <div class="selected-candidate-info">
+                <div class="selected-avatar" id="selectedAvatar">NVA</div>
+                <div class="selected-details">
+                    <h4 id="selectedName">Nguyễn Văn A</h4>
+                    <p id="selectedDept">Công nghệ Thông tin</p>
+                </div>
+            </div>
+            <div class="confirm-actions">
+                <button class="btn-cancel" onclick="cancelSelection()">
+                    <i class="fas fa-times"></i> Hủy bỏ
+                </button>
+                <button class="btn-confirm" onclick="confirmVote()">
+                    <i class="fas fa-paper-plane"></i> Xác nhận bỏ phiếu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Bỏ phiếu thành công!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h4 style="margin-bottom: 20px; color: #1e293b;">Phiếu bầu của bạn đã được ghi nhận</h4>
+                <p style="color: #64748b; margin-bottom: 30px;">
+                    Cảm ơn bạn đã tham gia bỏ phiếu. Phiếu của bạn đã được lưu trữ an toàn trên blockchain.
+                </p>
+
+                <div class="transaction-info">
+                    <div class="transaction-item">
+                        <span class="transaction-label">Transaction Hash:</span>
+                        <span class="transaction-value" id="txHash">0x1234...abcd</span>
+                    </div>
+                    <div class="transaction-item">
+                        <span class="transaction-label">Block Number:</span>
+                        <span class="transaction-value" id="blockNumber">#12345678</span>
+                    </div>
+                    <div class="transaction-item">
+                        <span class="transaction-label">Thời gian:</span>
+                        <span class="transaction-value" id="timestamp">09/12/2025 10:30:45</span>
+                    </div>
+                </div>
+
+                <a href="#" th:href="@{/verify}" class="btn-confirm" style="text-decoration: none; width: 100%;">
+                    <i class="fas fa-search"></i>
+                    Xác minh phiếu bầu
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#" th:href="@{/}">Trang chủ</a>
+                <a href="#" th:href="@{/features}">Tính năng</a>
+                <a href="#" th:href="@{/elections}">Bầu cử</a>
+                <a href="#" th:href="@{/verify}">Xác minh</a>
+                <a href="#" th:href="@{/contact}">Liên hệ</a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 SEMS Blockchain Voting. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- JS -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/web3.min.js}"></script>
+
+<script>
+    let selectedCandidateId = null;
+
+    function selectCandidate(id, name, dept) {
+        // Remove previous selection
+        document.querySelectorAll('.candidate-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        document.querySelectorAll('.vote-button').forEach(btn => {
+            btn.classList.remove('selected');
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> Bỏ phiếu cho ứng viên này';
+        });
+
+        // Add new selection
+        const card = document.getElementById(`candidate-${id}`);
+        card.classList.add('selected');
+
+        const button = card.querySelector('.vote-button');
+        button.classList.add('selected');
+        button.innerHTML = '<i class="fas fa-check-double"></i> Đã chọn';
+
+        // Update selected info
+        selectedCandidateId = id;
+        document.getElementById('selectedName').textContent = name;
+        document.getElementById('selectedDept').textContent = dept;
+        document.getElementById('selectedAvatar').textContent = name.split(' ').map(n => n[0]).join('').slice(0, 3).toUpperCase();
+
+        // Show confirm section
+        document.getElementById('confirmSection').classList.add('active');
+
+        // Smooth scroll to bottom
+        setTimeout(() => {
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 100);
+    }
+
+    function cancelSelection() {
+        // Remove selection
+        document.querySelectorAll('.candidate-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        document.querySelectorAll('.vote-button').forEach(btn => {
+            btn.classList.remove('selected');
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> Bỏ phiếu cho ứng viên này';
+        });
+
+        // Hide confirm section
+        document.getElementById('confirmSection').classList.remove('active');
+        selectedCandidateId = null;
+    }
+
+    async function confirmVote() {
+        if (!selectedCandidateId) {
+            alert('Vui lòng chọn ứng viên!');
+            return;
+        }
+
+        // Show loading
+        const confirmBtn = document.querySelector('.btn-confirm');
+        const originalHTML = confirmBtn.innerHTML;
+        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+        confirmBtn.disabled = true;
+
+        // Simulate blockchain transaction
+        setTimeout(() => {
+            // Generate fake transaction data
+            const txHash = '0x' + Math.random().toString(16).substr(2, 12) + '...' + Math.random().toString(16).substr(2, 4);
+            const blockNumber = '#' + Math.floor(Math.random() * 10000000);
+            const timestamp = new Date().toLocaleString('vi-VN');
+
+            document.getElementById('txHash').textContent = txHash;
+            document.getElementById('blockNumber').textContent = blockNumber;
+            document.getElementById('timestamp').textContent = timestamp;
+
+            // Hide confirm section
+            document.getElementById('confirmSection').classList.remove('active');
+
+            // Reset button
+            confirmBtn.innerHTML = originalHTML;
+            confirmBtn.disabled = false;
+
+            // Show success modal
+            const modal = new bootstrap.Modal(document.getElementById('successModal'));
+            modal.show();
+
+            // Reset selection
+            cancelSelection();
+        }, 2000);
+    }
+
+    // Update progress bar animation on load
+    window.addEventListener('load', () => {
+        const progressBar = document.querySelector('.progress-bar-fill');
+        progressBar.style.width = '0';
+        setTimeout(() => {
+            progressBar.style.width = '74.4%';
+        }, 500);
+    });
+</script>
+</body>
+</html>
